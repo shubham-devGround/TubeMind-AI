@@ -1,21 +1,13 @@
 # TubeMind AI: YouTube URL → RapidAPI transcript → RAG
 
-**Complete Angular 20 + ASP.NET Core 10 controller-based solution.** The UI keeps the light lavender theme and now accepts **only a YouTube URL**. Transcript retrieval is done server-side using your specified RapidAPI endpoint.
+**Complete Angular 20 + ASP.NET Core 10 controller-based solution.** 
 
 ![Architecture diagram](docs/architecture.png)
 
-Visual in this file was generated with Microsoft Copilot. The architecture diagram illustrates the cloud RAG services; **the new RapidAPI caption retrieval step occurs immediately before transcript ingestion**.
+The architecture diagram illustrates the cloud RAG services; 
 
-## 1. What changed
 
-| Before | Now |
-|---|---|
-| Angular URL + pasted SRT/VTT | Angular YouTube URL only |
-| Backend received transcript text | Backend extracts video ID and requests RapidAPI transcript |
-| Manual timestamp parsing | Parse returned `transcript` array: `text`, `start`, `duration` |
-| Chunking, Gemini embeddings, Vectorize, D1, R2, RAG | Preserved |
-
-## 2. Architecture and data flow
+## 1. Architecture and data flow
 
 **Ingestion**
 
@@ -34,7 +26,7 @@ Visual in this file was generated with Microsoft Copilot. The architecture diagr
 3. D1 returns the relevant chunk texts and timestamps.
 4. Gemini LLM generates a grounded answer; Angular shows answer and clickable YouTube timestamp links.
 
-## 3. RapidAPI request and response
+## 2. RapidAPI request and response
 
 The code implements **exactly these request details**:
 
@@ -44,7 +36,7 @@ X-RapidAPI-Key: YOUR_KEY
 X-RapidAPI-Host: get-youtube-transcript.p.rapidapi.com
 ```
 
-Your supplied description says the `json` format contains metadata and a transcript array with `text`, `start`, and `duration`. The parser accepts these JSON shapes:
+The parser accepts these JSON shapes:
 
 ```json
 {"transcript":[{"text":"Hello","start":0,"duration":2.5}]}
@@ -54,9 +46,9 @@ Your supplied description says the `json` format contains metadata and a transcr
 {"data":{"transcript":[{"text":"Hello","start":0,"duration":2.5}]}}
 ```
 
-Or a root array of cue objects. `docs/rapidapi-sample-response.json` is an **illustrative fixture**, not a verified response from your subscription. If your real API response differs, update `RapidApiTranscriptProvider.FindTranscriptArray()` accordingly.
+Or a root array of cue objects. `docs/rapidapi-sample-response.json` . If your real API response differs, update `RapidApiTranscriptProvider.FindTranscriptArray()` accordingly.
 
-## 4. Folder structure
+## 3. Folder structure
 
 - `api/TubeMind.sln`: open this in Visual Studio 2022.
 - `api/TubeMind.Api/Controllers`: `VideosController`, `ChatController`.
@@ -79,7 +71,7 @@ Or a root array of cue objects. `docs/rapidapi-sample-response.json` is an **ill
 
 ## 5. Configuration placeholders
 
-The `api/TubeMind.Api/appsettings.json` contains placeholder values. **Do not commit real secrets.** Use environment variables (`__` separates .NET configuration sections), .NET user secrets or Cloud Run Secret Manager.
+The `api/TubeMind.Api/appsettings.json` contains placeholder values.
 
 | Key | Description |
 |---|---|
@@ -165,17 +157,6 @@ Success:
 {"videoId":"1M3Vdl6DRkU","question":"What is the main topic?"}
 ```
 
-## 9. Known limitations and operational safeguards
-
-- Third-party transcript provider may charge, rate-limit, fail or return unavailable captions. Confirm subscription terms and permitted use.
-- Transcript `start` and `duration` are assumed to be **seconds**. Verify this against a real API response before trusting timestamps.
-- This demo limits synchronous indexing to 120 chunks. Large videos need background jobs.
-- **No reindexing/deletion workflow**: already-indexed video returns HTTP 409. The system does not yet have resumable indexing, rollback or automatic cleanup after partial failures.
-- Vectorize indexing is eventually consistent, so new vectors may take time to appear in search.
-- Cloud Run can scale to zero. The application uses cloud storage rather than in-memory vectors.
-- The in-process 10-request/minute limiter is not a hard spend cap. Add authentication, edge rate limits, abuse prevention and quotas before public deployment.
-- Free tiers are usage-limited and can change; they are not guaranteed free for life.
-- **Validation**: Source/configuration structure was checked, but a live RapidAPI response, full .NET compilation, Angular dependency installation and cloud end-to-end execution could not be verified here.
 
 ## 10. Official service references
 
