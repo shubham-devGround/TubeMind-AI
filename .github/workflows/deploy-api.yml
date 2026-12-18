@@ -1,0 +1,20 @@
+name: Deploy .NET API
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'server/**'
+      - '.github/workflows/deploy-api.yml'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x' 
+      - run: dotnet restore server/MyProduct.sln
+      - run: dotnet publish server/src/Api/Api.csproj -c Release -o ./publish
+   
