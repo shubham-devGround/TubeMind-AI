@@ -1,0 +1,64 @@
+<header class="topbar">
+  <div class="brand"><span class="brand-icon">▶</span> TubeMind <span class="brand-accent">AI</span></div>
+  <span class="tagline">Ask questions about YouTube videos</span>
+</header>
+
+<main class="workspace">
+  <section class="card setup-card">
+    <div class="section-tag">STEP 01</div>
+    <h2>Index a video</h2>
+    <p class="section-description">Paste a YouTube link. Captions are fetched automatically.</p>
+
+    <label for="video-url">YouTube video URL</label>
+    <input id="video-url" type="url" [(ngModel)]="videoUrl"
+           placeholder="https://www.youtube.com/watch?v=..." />
+
+    <div class="info-box">
+      <strong>✦ Automatic transcript retrieval</strong>
+      <p>Our .NET backend requests timestamped captions from RapidAPI, then generates embeddings for semantic search.</p>
+    </div>
+
+    <button class="primary" type="button" (click)="indexVideo()" [disabled]="busy()">
+      {{ busy() ? 'Processing...' : '✦ Fetch transcript & index' }}
+    </button>
+    @if (status()) { <p class="status" role="status">{{ status() }}</p> }
+  </section>
+
+  <section class="card assistant-card">
+    <div class="section-tag">STEP 02</div>
+    <h2>Ask the video</h2>
+    <p class="section-description">Get grounded answers with links to the exact video moments.</p>
+
+    @if (playerUrl()) {
+      <iframe class="player" [src]="playerUrl()" title="YouTube video player" allowfullscreen></iframe>
+    } @else {
+      <div class="player-placeholder">
+        <span class="play-icon">▶</span>
+        <strong>Ready when you are</strong>
+        <span>Your video player will appear here after indexing.</span>
+      </div>
+    }
+
+    @if (answer()) {
+      <div class="response">
+        <h3>✦ AI answer</h3>
+        <p class="answer-text">{{ answer() }}</p>
+        <h3>Retrieved transcript sources</h3>
+        @for (source of sources(); track source.chunkId) {
+          <article class="source">
+            <a [href]="timestampUrl(source.startSeconds)" target="_blank" rel="noopener noreferrer">▶ {{ formatTime(source.startSeconds) }}</a>
+            <small>Chunk {{ source.chunkId }} · Similarity {{ source.score.toFixed(3) }}</small>
+            <p>{{ source.text }}</p>
+          </article>
+        }
+      </div>
+    }
+
+    <div class="question-row">
+      <input type="text" [(ngModel)]="question" (keyup.enter)="askQuestion()"
+             placeholder="Ask a question about the video..." aria-label="Your question" />
+      <button class="primary" type="button" (click)="askQuestion()" [disabled]="busy() || !indexed()">Ask →</button>
+    </div>
+  </section>
+</main>
+<footer>Angular · ASP.NET Core · RapidAPI · Gemini · Cloudflare Vectorize</footer>
